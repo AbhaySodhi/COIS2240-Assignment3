@@ -57,13 +57,18 @@ public class VehicleRentalApp {
 		            }
                     
                     if (vehicle != null) {
-                        vehicle.setLicensePlate(plate);
-                        boolean added_vai = rentalSystem.addVehicle(vehicle);
+                        try {
+                            vehicle.setLicensePlate(plate);
+                            boolean added_vai = rentalSystem.addVehicle(vehicle);
 
-                        if (added_vai) {
-                            System.out.println("Vehicle added successfully.");
-                        } else {
-                            System.out.println("Vehicle not added successfully.");
+                            if (added_vai) {
+                                System.out.println("Vehicle added successfully.");
+                            } else {
+                                System.out.println("Vehicle not added successfully.");
+                            }
+                        }
+                        catch (IllegalArgumentException e) {
+                            System.out.println("Invalid license plate: " + e.getMessage());
                         }
                     }
                     else {

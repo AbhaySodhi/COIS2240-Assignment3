@@ -27,7 +27,11 @@ public abstract class Vehicle {
     }
 
     public void setLicensePlate(String plate) {
-        this.licensePlate = plate == null ? null : plate.toUpperCase();
+        if (!isValidPlate_vai(plate)) {
+            throw new IllegalArgumentException("License plate must be 3 letters followed by 3 digits.");
+        }
+
+        this.licensePlate = plate.toUpperCase();
     }
 
     public void setStatus(VehicleStatus status) {
@@ -46,6 +50,14 @@ public abstract class Vehicle {
 
     public String getInfo() {
         return "| " + licensePlate + " | " + make + " | " + model + " | " + year + " | " + status + " |";
+    }
+    
+    private boolean isValidPlate_vai(String plate) {
+        if (plate == null || plate.isEmpty()) {
+            return false;
+        }
+
+        return plate.toUpperCase().matches("[A-Z]{3}[0-9]{3}");
     }
 
 }
