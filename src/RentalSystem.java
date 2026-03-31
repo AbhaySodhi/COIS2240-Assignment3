@@ -1,6 +1,9 @@
 import java.util.List;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.io.IOException;
 
 public class RentalSystem {
     private static RentalSystem instance_vai;
@@ -18,6 +21,128 @@ public class RentalSystem {
         }
         return instance_vai;
     }
+    
+    private void saveVehicle(Vehicle vehicle) {
+        try {
+            PrintWriter writer_vai = new PrintWriter(new FileWriter("vehicles.txt", true));
+
+            String type_vai;
+            if (vehicle instanceof Car) {
+                type_vai = "Car";
+                Car car_vai = (Car) vehicle;
+                writer_vai.println(type_vai + "," +
+                        vehicle.getLicensePlate() + "," +
+                        vehicle.getMake() + "," +
+                        vehicle.getModel() + "," +
+                        vehicle.getYear() + "," +
+                        vehicle.getStatus() + "," +
+                        car_vai.getNumSeats());
+            }
+            else if (vehicle instanceof Minibus) {
+                type_vai = "Minibus";
+                Minibus minibus_vai = (Minibus) vehicle;
+                writer_vai.println(type_vai + "," +
+                        vehicle.getLicensePlate() + "," +
+                        vehicle.getMake() + "," +
+                        vehicle.getModel() + "," +
+                        vehicle.getYear() + "," +
+                        vehicle.getStatus() + "," +
+                        minibus_vai.isAccessible());
+            }
+            else if (vehicle instanceof PickupTruck) {
+                type_vai = "PickupTruck";
+                PickupTruck truck_vai = (PickupTruck) vehicle;
+                writer_vai.println(type_vai + "," +
+                        vehicle.getLicensePlate() + "," +
+                        vehicle.getMake() + "," +
+                        vehicle.getModel() + "," +
+                        vehicle.getYear() + "," +
+                        vehicle.getStatus() + "," +
+                        truck_vai.getCargoSize() + "," +
+                        truck_vai.hasTrailer());
+            }
+
+            writer_vai.close();
+        }
+        catch (IOException e) {
+            System.out.println("Error saving vehicle.");
+        }
+    }
+
+    private void saveCustomer(Customer customer) {
+        try {
+            PrintWriter writer_vai = new PrintWriter(new FileWriter("customers.txt", true));
+            writer_vai.println(customer.getCustomerId() + "," + customer.getCustomerName());
+            writer_vai.close();
+        }
+        catch (IOException e) {
+            System.out.println("Error saving customer.");
+        }
+    }
+
+    private void saveRecord(RentalRecord record) {
+        try {
+            PrintWriter writer_vai = new PrintWriter(new FileWriter("rental_records.txt", true));
+            writer_vai.println(record.getRecordType() + "," +
+                    record.getVehicle().getLicensePlate() + "," +
+                    record.getCustomer().getCustomerId() + "," +
+                    record.getRecordDate() + "," +
+                    record.getTotalAmount());
+            writer_vai.close();
+        }
+        catch (IOException e) {
+            System.out.println("Error saving rental record.");
+        }
+    }
+
+    private void updateVehiclesFile_vai() {
+        try {
+            PrintWriter writer_vai = new PrintWriter(new FileWriter("vehicles.txt"));
+
+            for (Vehicle vehicle : vehicles) {
+                String type_vai;
+                if (vehicle instanceof Car) {
+                    type_vai = "Car";
+                    Car car_vai = (Car) vehicle;
+                    writer_vai.println(type_vai + "," +
+                            vehicle.getLicensePlate() + "," +
+                            vehicle.getMake() + "," +
+                            vehicle.getModel() + "," +
+                            vehicle.getYear() + "," +
+                            vehicle.getStatus() + "," +
+                            car_vai.getNumSeats());
+                }
+                else if (vehicle instanceof Minibus) {
+                    type_vai = "Minibus";
+                    Minibus minibus_vai = (Minibus) vehicle;
+                    writer_vai.println(type_vai + "," +
+                            vehicle.getLicensePlate() + "," +
+                            vehicle.getMake() + "," +
+                            vehicle.getModel() + "," +
+                            vehicle.getYear() + "," +
+                            vehicle.getStatus() + "," +
+                            minibus_vai.isAccessible());
+                }
+                else if (vehicle instanceof PickupTruck) {
+                    type_vai = "PickupTruck";
+                    PickupTruck truck_vai = (PickupTruck) vehicle;
+                    writer_vai.println(type_vai + "," +
+                            vehicle.getLicensePlate() + "," +
+                            vehicle.getMake() + "," +
+                            vehicle.getModel() + "," +
+                            vehicle.getYear() + "," +
+                            vehicle.getStatus() + "," +
+                            truck_vai.getCargoSize() + "," +
+                            truck_vai.hasTrailer());
+                }
+            }
+
+            writer_vai.close();
+        }
+        catch (IOException e) {
+            System.out.println("Error updating vehicles file.");
+        }
+    }
 
     public boolean addVehicle(Vehicle vehicle) {
         if (findVehicleByPlate(vehicle.getLicensePlate()) != null) {
@@ -26,6 +151,7 @@ public class RentalSystem {
         }
 
         vehicles.add(vehicle);
+        saveVehicle(vehicle);
         return true;
     }
 
@@ -36,13 +162,19 @@ public class RentalSystem {
         }
 
         customers.add(customer);
+        saveCustomer(customer);
         return true;
     }
 
     public void rentVehicle(Vehicle vehicle, Customer customer, LocalDate date, double amount) {
         if (vehicle.getStatus() == Vehicle.VehicleStatus.Available) {
             vehicle.setStatus(Vehicle.VehicleStatus.Rented);
-            rentalHistory.addRecord(new RentalRecord(vehicle, customer, date, amount, "RENT"));
+
+            RentalRecord record_vai = new RentalRecord(vehicle, customer, date, amount, "RENT");
+            rentalHistory.addRecord(record_vai);
+            saveRecord(record_vai);
+            updateVehiclesFile_vai();
+
             System.out.println("Vehicle rented to " + customer.getCustomerName());
         }
         else {
@@ -53,7 +185,12 @@ public class RentalSystem {
     public void returnVehicle(Vehicle vehicle, Customer customer, LocalDate date, double extraFees) {
         if (vehicle.getStatus() == Vehicle.VehicleStatus.Rented) {
             vehicle.setStatus(Vehicle.VehicleStatus.Available);
-            rentalHistory.addRecord(new RentalRecord(vehicle, customer, date, extraFees, "RETURN"));
+
+            RentalRecord record_vai = new RentalRecord(vehicle, customer, date, extraFees, "RETURN");
+            rentalHistory.addRecord(record_vai);
+            saveRecord(record_vai);
+            updateVehiclesFile_vai();
+
             System.out.println("Vehicle returned by " + customer.getCustomerName());
         }
         else {
